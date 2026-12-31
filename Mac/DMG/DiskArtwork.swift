@@ -4,7 +4,8 @@ import AppKit
 
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-let width = 680, height = 420
+// Allow room for Finder tabs, the path bar and status bar.
+let width = 680, height = 492
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> NSColor {
@@ -62,14 +63,14 @@ func paint(_ c: CGContext) {
 
     wash(.zero, P(x: 90, y: 420), [color(0x182740), color(0x111e34), color(0x0b1426)])
     glow(664, -38, 291, 0x00b3b9, 0.35)
-    glow(24, 444, 252, 0x1cbbbc, 0.30)
+    glow(24, 470, 252, 0x1cbbbc, 0.30)
     glow(340, 282, 326, 0x214a77, 0.23)
 
     // Carry the orbit from the Pointly icon through the corners.
     for turn in 0...1 {
         c.saveGState()
         if turn == 1 {
-            c.translateBy(x: 680, y: 420)
+            c.translateBy(x: 680, y: 451)
             c.scaleBy(x: -1, y: -1)
         }
         for i in 0...6 {
@@ -87,7 +88,7 @@ func paint(_ c: CGContext) {
     }
 
     for (x, y) in [(50, 49), (92, 116), (48, 228), (199, 69), (243, 141), (398, 304),
-                   (141, 357), (624, 273), (558, 329), (471, 38), (582, 102), (296, 324)] {
+                   (141, 357), (234, 408), (601, 417), (457, 386), (624, 273), (558, 329), (471, 38), (582, 102), (296, 324)] {
         dot(CGFloat(x), CGFloat(y), 1.3, color(0xa9dfee, 0.52))
     }
     sparkle(110, 66, 4)
@@ -106,6 +107,14 @@ func paint(_ c: CGContext) {
         c.setStrokeColor(color(0xa4fff0, 0.21).cgColor)
         c.setLineWidth(1)
         c.drawPath(using: .fillStroke)
+
+        // Finder renders dark filenames on a picture background.
+        let plate = CGRect(x: x - 69, y: 271, width: 138, height: 27)
+        c.saveGState()
+        c.addPath(CGPath(roundedRect: plate, cornerWidth: 13.5, cornerHeight: 13.5, transform: nil))
+        c.clip()
+        wash(P(x: x, y: 271), P(x: x, y: 298), [color(0xc7f9f1), color(0x8ddfcf)])
+        c.restoreGState()
     }
     glow(348, 204, 65, 0x18b8c5, 0.15)
     for i in 0...2 {
@@ -126,10 +135,10 @@ func paint(_ c: CGContext) {
     wash(P(x: 292, y: 206), P(x: 410, y: 206), [color(0x39cbcb), color(0x62f9dd), color(0xbaffed)])
     c.restoreGState()
 
-    label("made by a7mad", y: 373, size: 13, weight: .medium, ink: 0x91b2c6)
+    label("made by a7mad", y: 341, size: 13, weight: .medium, ink: 0x91b2c6)
     for x: CGFloat in [244, 410] {
         c.setFillColor(color(0x91b2c6, 0.36).cgColor)
-        c.fill(CGRect(x: x, y: 373, width: 26, height: 1))
+        c.fill(CGRect(x: x, y: 341, width: 26, height: 1))
     }
 }
 

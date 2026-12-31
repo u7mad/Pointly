@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(dir=dist, prefix='.dmg-') as directory:
         'format': 'UDRO',
         'icon': str(app / 'Contents/Resources/Pointly.icns'),
         'background': str(work / 'background.png'),
-        'window_rect': ((180, 135), (680, 420)),
+        'window_rect': ((180, 135), (680, 492)),
         'icon_locations': {app.name: (175, 215), 'Applications': (505, 215)},
         'icon_size': 104,
         'text_size': 13,
