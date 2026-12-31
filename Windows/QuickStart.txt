@@ -1,0 +1,76 @@
+Pointly for Windows   /   1.3.0
+Made by Ahmad (أحمد) · A7MAD · @U7MADX
+https://github.com/u7mad    https://x.com/u7madx
+
+Open Pointly.exe to run the standalone edition. To install Pointly,
+run the separate Setup package for your processor. Choose x64 for
+Intel or AMD and ARM64 for Windows on Arm.
+
+Select Show pointer on General, or press Ctrl + Alt + P. The Pointly
+pointer replaces the Windows cursor on the desktop and in other apps.
+Normal clicks go through. Hide the pointer to return to the Windows
+cursor. A second Pointly process watches for unexpected shutdowns and
+restores the cursor if the main process stops responding.
+
+Ctrl + Alt + P      Show or hide the pointer
+Ctrl + Alt + T      Toggle presentation mode
+Ctrl + Alt          Hold for push-to-poke (use left Alt)
+Ctrl + Alt + 1–9    Select a pointer from Tiny hand to Magic wand
+Ctrl + Alt + 0      Select Custom PNG
+Ctrl + Alt + Q      Quit
+Esc                 Leave presentation mode
+
+1 Tiny hand      2 Cat paw         3 Middle child
+4 Classic arrow  5 Robot           6 Foam finger
+7 Dragon         8 Sword           9 Magic wand
+0 Custom PNG
+
+Presentation mode and push-to-poke let you tap without activating
+other apps. Pointly controls remain available. Try these modes in a
+regular desktop app before presenting. Secure desktops, elevated apps
+and exclusive full-screen apps may prevent overlays or click blocking.
+Recording software may capture its own cursor separately.
+
+Click the notification icon for controls, settings and Quit. Windows
+may place the icon under the hidden-icons chevron. Hover over the
+floating toolbar to expand it. Drag the grip to move it, click the
+selected style to hide the pointer or right-click to open the menu.
+X closes the toolbar. Reopen it from the notification icon.
+
+Open Settings > Sound and select a pointer. Choose a Tap or Show / hide
+sound, or use Choose File to import a PCM WAV clip of up to 15 seconds
+(8- or 16-bit, mono or stereo, up to 16 MB). Imports are copied to your
+local Pointly sound library. Volume affects Pointly only.
+
+Select Sword for a strike or Magic wand for a golden spell. In General, use
+Show slash on taps or Show magic on taps to control the visual effect.
+The wand starts with Magic on taps and silence on show and hide.
+Rapid taps each cast a spell while the first sound finishes. The next
+tap after the clip ends plays the sound again.
+
+Open Settings > Custom PNG and select Choose PNG. Click or drag on
+the left image to set the hotspot. The preview follows size, opacity,
+rotation and horizontal mirroring. Show PNG activates the pointer.
+Press effect and Click ring can be switched independently. To adjust
+the hotspot from the keyboard, Tab to the image and press arrow keys.
+Hold Shift for larger steps.
+
+Pointly keeps its own copy of the PNG in your Windows account. Reset
+adjustments keeps that copy. Remove deletes the copy and leaves your
+original image untouched. Images must be visible PNGs up to 32 MiB,
+8192 pixels per side and 32 million pixels in total.
+
+Select Duplicate, name the new preset and pick a different sound.
+Changes save automatically. Save preset confirms the active version.
+Switch presets in Sound, General or the notification menu. Each style
+remembers its last selection.
+Turn Sound on single taps off for sound only on rapid repeated clicks.
+
+Change shortcuts under Settings > Shortcuts. Select a shortcut and
+type a new combination. Push-to-poke also accepts two modifiers alone.
+While this page has focus, shortcut presses test the binding.
+
+Opening Pointly again brings up Settings. Launch at login starts
+quietly. Turn it off before moving or deleting the standalone .exe.
+Preferences and imported sounds stay in your Windows account.
+About compares versions with a local Pointly .exe that you select.

@@ -1,0 +1,4 @@
+dist/
+.build/
+.check/
+.DS_Store

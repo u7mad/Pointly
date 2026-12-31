@@ -1,0 +1,39 @@
+1 24 "Pointly.manifest"
+100 ICON "../Resources/Pointly.ico"
+1 VERSIONINFO
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS 0x40004
+FILETYPE 1
+FILESUBTYPE 0
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Pointly presentation pointer"
+   VALUE "FileVersion", "1.3.0"
+   VALUE "InternalName", "Pointly"
+   VALUE "OriginalFilename", "Pointly.exe"
+   VALUE "ProductName", "Pointly"
+   VALUE "ProductVersion", "1.3.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+   VALUE "Translation", 0x409, 1200
+ END
+END
+
+201 DIALOGEX 0,0,233,83
+STYLE 0x80C808C0
+CAPTION "Pointly"
+FONT 9, "Segoe UI"
+BEGIN
+  LTEXT "Preset name", -1, 11,9,210,10
+  EDITTEXT 240, 11,22,211,16,0x00810080
+  DEFPUSHBUTTON "Save",1,110,51,54,17
+  PUSHBUTTON "Cancel",2,168,51,54,17
+END
