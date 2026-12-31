@@ -39,7 +39,7 @@ c++ -std=c++17 -O2 Windows/Tests.cpp -o /tmp/pointly-windows-tests
 5. Verify cursor restoration on Quit, session lock and return. In a disposable test session, identify the main process by its command line, then end **only that process** while the overlay is active. The separate `--cursor-guard` process should immediately restore the cursor and exit.
 
 6. Select **Custom PNG** in Settings and choose a transparent, non-square image. Drag the hotspot near a corner. Check opacity, rotation, mirror, size, press effect and click ring. Show the image with Ctrl + Alt + 0. Move the source file and restart Pointly. Check your settings, replace the image and try a damaged file. Confirm the last valid image survives. Remove the managed copy and verify the original remains intact.
-7. In **About**, check the developer credit for Ahmad (أحمد). The GitHub and X buttons open [@u7mad](https://github.com/u7mad) and [@u7madx](https://x.com/u7madx) respectively.
+7. In **About**, check the developer credit for Ahmad (a7mad). The GitHub and X buttons open [@u7mad](https://github.com/u7mad) and [@u7madx](https://x.com/u7madx) respectively.
 
 A secure desktop, an app with higher privileges, a recorder drawing a separate cursor or an exclusive full-screen app can change what is visible. Use native Windows builds for testing, as the Magnification API has limitations under emulation.
 

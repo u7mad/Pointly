@@ -348,7 +348,7 @@ struct Settings: View {
             HStack(spacing:16) {
                 VStack(alignment:.leading,spacing:3) {
                     Text("Developer").font(.system(size:12)).foregroundStyle(.secondary)
-                    Text(verbatim:"Ahmad (أحمد)").fontWeight(.medium).textSelection(.enabled)
+                    Text(verbatim:"Ahmad (a7mad)").fontWeight(.medium).textSelection(.enabled)
                 }
                 Spacer()
                 Link("GitHub @u7mad",destination:URL(string:"https://github.com/u7mad")!)

@@ -12,9 +12,21 @@ Install Xcode Command Line Tools. Run these commands at the repository root.
 ./Tests/Demo.command --png
 ```
 
-The default build produces a Universal 2 app and `Pointly-macOS.zip`. Set `ARCHS=arm64` for a local Apple Silicon build. The default ad hoc signature is for local use. Set `SIGN_IDENTITY` for an available signing identity. Signing and notarization are separate steps.
+The default build produces a Universal 2 app at `dist/Pointly.app`. Set `ARCHS=arm64` for a local Apple Silicon build. The default ad hoc signature is for local use. Set `SIGN_IDENTITY` for an available signing identity. Signing and notarization are separate steps.
 
 The optional `TEST_CURSOR=1 ./Tests/Check.command` exercise temporarily hides the cursor. Close any running Pointly overlay before using that test. The background-visibility setting in [Cursor.swift](../Mac/Cursor.swift) depends on an optional WindowServer property. If it becomes unavailable, the system pointer may remain visible in other applications.
+
+### Build the disk image
+
+Build both architectures with `./Build.command`. Create a Python environment outside the repository and run the disk image builder on macOS.
+
+```sh
+python3 -m venv "$HOME/.venvs/pointly-dmg"
+"$HOME/.venvs/pointly-dmg"/bin/python -m pip install dmgbuild==1.6.5
+"$HOME/.venvs/pointly-dmg"/bin/python Mac/DMG/build.py
+```
+
+The builder checks the signature and both CPU architectures. It renders the [disk artwork](../Mac/DMG/DiskArtwork.swift) at two resolutions, sets the Finder window and icon positions and links to Applications. The output is an uncompressed, read-only `dist/Pointly-macOS.dmg`.
 
 ## Windows
 
@@ -46,4 +58,6 @@ Regenerate the artwork on macOS with `./Resources/MakeIcons.sh` and follow the [
 
 ## Packaging
 
-After building both platforms, verifying Setup and rendering the PNG demo, run `python3 Tests/Release.py`. It validates the app version, icon, wand audio, portable archive contents and executable metadata. It then creates an allowlisted source archive, a local bundle and a SHA-256 manifest. Nothing is uploaded by the script.
+After building the disk image and both installers, run `python3 Tests/Release.py` on the Mac. It mounts the disk image read-only, checks the signed app against the local build, verifies the wand audio and executable versions, and creates an allowlisted source archive and a SHA-256 manifest. Verify the Windows payloads separately with `python3 Windows/Setup/build.py --verify-only`.
+
+Publish the DMG and the two Setup executables with the matching Git tag. GitHub supplies source archives for the tag. The build scripts do not upload anything.

@@ -490,7 +490,7 @@ struct View {
             ui.text({259,132,340,26},L"Version 1.3.0  ·  Windows",14,muted);
             ui.box({171,204,504,90},11,card);
             section(375,L"Developer",102);
-            ui.text({185,419,462,24},L"Ahmad (أحمد)",15,white,StringAlignmentNear,true);
+            ui.text({185,419,462,24},L"Ahmad (a7mad)",15,white,StringAlignmentNear,true);
             ui.text({185,442,462,19},L"Made by A7MAD · @U7MADX",12,muted);
             button(ui,{185,472,149,27},GitHubProfile,L"GitHub @u7mad  ↗");
             button(ui,{342,472,129,27},XProfile,L"X @u7madx  ↗");

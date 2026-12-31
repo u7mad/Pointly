@@ -2,11 +2,11 @@
   <img src="Resources/Pointly.png" width="108" alt="Pointly">
 </p>
 <h1 align="center">Pointly</h1>
-<p align="center">Animated mouse pointers for Mac and Windows<br>مؤشرات متحرّكة للعروض وتسجيل الشاشة</p>
+<p align="center">Animated mouse pointers for macOS and Windows</p>
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="#arabic">العربية</a> ·
-  <a href="https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-PNG.mp4">6-second demo</a> ·
+  <a href="#turn-a-png-into-a-pointer">Custom PNG</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
   <a href="Docs/Build.md">Build from source</a>
 </p>
 
@@ -14,17 +14,18 @@ Choose a hand, a paw or a magic wand, or turn your own PNG into a pointer. Place
 
 ## Download
 
-**[Pointly 1.3.0](https://github.com/u7mad/Pointly/releases/tag/v1.3.0)**
-
-| Platform | Install | Portable |
+| Platform | Processor | [Pointly 1.3.0](https://github.com/u7mad/Pointly/releases/tag/v1.3.0) |
 | --- | --- | --- |
-| macOS 13+ · Apple Silicon and Intel | [Mac app (ZIP)](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-macOS.zip) | |
-| Windows 10/11 · Intel and AMD | [Setup x64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-x64.exe) | [EXE x64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Windows-x64.exe) |
-| Windows 10/11 · Arm | [Setup ARM64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-ARM64.exe) | [EXE ARM64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Windows-ARM64.exe) |
+| macOS 13 or later | Apple silicon and Intel | [Download the universal DMG](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-macOS.dmg) |
+| Windows 10 or 11 | Intel or AMD | [Download Setup for x64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-x64.exe) |
+| Windows 10 or 11 | Windows on Arm | [Download Setup for ARM64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-ARM64.exe) |
 
-Quit an older copy before installing. On Mac, unzip the app and move it to **Applications**. Windows Setup installs for the current user and offers a desktop shortcut. Use the menu bar or notification area to reopen Settings or quit.
+Quit any earlier version before installing.
 
-The Mac app is ad hoc signed and has not been notarized by Apple. The Windows executables are unsigned. Your system may show a warning. [SHA-256 checksums](https://github.com/u7mad/Pointly/releases/download/v1.3.0/SHA256SUMS.txt) are available for the downloads.
+- **Mac** — Open the DMG and drag Pointly into Applications. Eject the disk image and open Pointly from Applications.
+- **Windows** — Run Setup for your processor. It installs Pointly for your account and offers a desktop shortcut.
+
+Use the menu bar on Mac or the notification area on Windows to reopen Settings or quit. The Mac app is ad hoc signed and has not been notarized by Apple. The Windows installers are unsigned. Your system may display a warning on first launch.
 
 ## Turn a PNG into a pointer
 
@@ -54,22 +55,8 @@ The nine built-in styles are Tiny hand, Cat paw, Middle child, Classic arrow, Ro
 
 Ordinary clicks pass through. Presentation mode and temporary pointing intercept clicks over the desktop. Test your presentation first, especially in exclusive full-screen apps and on protected system windows. If a recording includes a second arrow, check whether the recorder draws its own pointer.
 
-<a id="arabic"></a>
-
-## دليل الاستخدام بالعربية
-
-حمّل [نسخة الماك](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-macOS.zip) أو [مثبّت ويندوز لأجهزة Intel وAMD](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-x64.exe) أو [مثبّت Windows on Arm](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-ARM64.exe). أغلق النسخة السابقة قبل التحديث. على الماك فكّ الضغط وانقل التطبيق إلى مجلد التطبيقات. ملفات ويندوز غير موقّعة، ونسخة الماك موقّعة محليًا ولم توثّقها Apple، لذلك قد يظهر تنبيه من النظام.
-
-1. من **General** على الماك اضغط أيقونة الصورة أقصى اليمين. على ويندوز افتح **Custom PNG**.
-2. اضغط **Choose PNG** واختر صورتك. على الماك يمكنك أيضًا سحبها إلى المحرّر. جرّب [صورة السهم](Resources/Sample.png).
-3. اسحب الدائرة إلى المكان الذي تريد أن تقع عنده النقرة. لرأس السهم التجريبي اضبط **X على 14%** و**Y على 5%**.
-4. عدّل الحجم والشفافية والتدوير والانعكاس. يمكنك إيقاف حركة الضغط أو الحلقة كلًّا على حدة. اضغط زر إظهار المؤشر لتجربته.
-5. لحفظ أكثر من صوت لنفس المؤشر، افتح **Sound** واختر الشكل ثم **Duplicate** لتسمية نسخة أخرى وتخصيصها. يحفظ التطبيق التعديلات تلقائيًا.
-
-الصور والأصوات المستوردة محفوظة على جهازك. **Remove** يحذف نسخة التطبيق فقط. الحد الأقصى لصورة PNG هو 32 ميبيبايت و8192 بكسل لكل ضلع و32 مليون بكسل إجمالًا. تتوفّر الاختصارات في الجدول أعلاه ويمكن تغييرها من **Shortcuts**.
-
 ## Credits
 
-Developed by أحمد (Ahmad) · made by a7mad · [GitHub @u7mad](https://github.com/u7mad) · [X @u7madx](https://x.com/u7madx)
+Developed by Ahmad · made by a7mad · [GitHub @u7mad](https://github.com/u7mad) · [X @u7madx](https://x.com/u7madx)
 
 The wand chime is a trimmed, lower-volume edit of the supplied Freesound Community recording `freesound_community-magic-wand-6214.mp3`. The background cursor setting on macOS follows the technique documented in [Simone3/mac-hide-cursor](https://github.com/Simone3/mac-hide-cursor). See [build and verification notes](Docs/Build.md) for platform limitations and tests.

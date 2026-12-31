@@ -2,7 +2,8 @@
 from pathlib import Path
 import hashlib
 import plistlib
-import shutil
+import subprocess
+import tempfile
 import wave
 import zipfile
 
@@ -20,14 +21,30 @@ def verify_assets(data, target, expected):
         raise ValueError(f'Rebuild {target} with the current wand sample')
     print('Verified sound and executable for', target)
 
-with zipfile.ZipFile(out / 'Pointly-macOS.zip') as archive:
-    executable = archive.read('Pointly.app/Contents/MacOS/Pointly')
-    verify_assets(executable, 'macOS', 2)
-    info = plistlib.loads(archive.read('Pointly.app/Contents/Info.plist'))
-    if info['CFBundleShortVersionString'] != version:
-        raise ValueError('Rebuild the Mac archive before packaging')
-    if archive.read('Pointly.app/Contents/Resources/Pointly.icns') != (root/'Resources/Pointly.icns').read_bytes():
-        raise ValueError('Outdated Mac icon')
+disk = out / 'Pointly-macOS.dmg'
+subprocess.run(['hdiutil', 'verify', '-quiet', disk], check=True)
+with tempfile.TemporaryDirectory() as tmp:
+    mount = Path(tmp) / 'disk'
+    subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-quiet', '-mountpoint', mount, disk], check=True)
+    try:
+        app = mount / 'Pointly.app'
+        subprocess.run(['codesign', '--verify', '--strict', '--deep', app], check=True)
+        if not (mount / 'Applications').is_symlink() or (mount / 'Applications').readlink() != Path('/Applications'):
+            raise ValueError('Missing Applications link')
+        for name in ('.background.tiff', '.DS_Store', '.VolumeIcon.icns'):
+            if not (mount / name).is_file():
+                raise ValueError('Incomplete Finder layout')
+        executable = (app / 'Contents/MacOS/Pointly').read_bytes()
+        if executable != (out / 'Pointly.app/Contents/MacOS/Pointly').read_bytes():
+            raise ValueError('Rebuild the Mac disk image before packaging')
+        verify_assets(executable, 'macOS', 2)
+        info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+        if info['CFBundleShortVersionString'] != version:
+            raise ValueError('Outdated Mac app')
+        if (app / 'Contents/Resources/Pointly.icns').read_bytes() != (root / 'Resources/Pointly.icns').read_bytes():
+            raise ValueError('Outdated Mac icon')
+    finally:
+        subprocess.run(['hdiutil', 'detach', '-quiet', mount], check=True)
 for target in ('x64', 'ARM64'):
     binary = out / f'Pointly-Windows-{target}.exe'
     verify_assets(binary.read_bytes(), target, 1)
@@ -45,6 +62,7 @@ for target in ('x64', 'ARM64'):
 # with private screenshots and previous versions in the build directory.
 patterns = ['.gitignore', 'Build.command', 'README.md', 'Docs/*.md', 'Docs/Custom-PNG.png',
             'Core/*.hpp', 'Core/Magic.inc', 'Mac/*.swift', 'Mac/Bridge.h', 'Mac/Bridge.cpp', 'Mac/Info.plist',
+            'Mac/DMG/build.py', 'Mac/DMG/DiskArtwork.swift',
             'Resources/Icon.mm', 'Resources/MakeIcons.sh', 'Resources/Magic.wav', 'Resources/PackMagic.py',
             'Resources/Pointly.png', 'Resources/Pointly.icns', 'Resources/Pointly.ico', 'Resources/Sample.png',
             'Windows/*.hpp', 'Windows/*.cpp', 'Windows/*.rc', 'Windows/*.manifest', 'Windows/*.txt',
@@ -60,24 +78,10 @@ with zipfile.ZipFile(source, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as pack
         package.write(file, Path('Pointly') / file.relative_to(root))
 print('Source files:', len(inputs))
 
-shutil.copyfile(root/'Resources/Sample.png', out/'Pointly-Sample.png')
-pieces = ['Pointly-macOS.zip', 'Pointly-Windows-x64.zip', 'Pointly-Windows-ARM64.zip',
-          'Pointly-Windows-x64.exe', 'Pointly-Windows-ARM64.exe',
-          'Pointly-Setup-x64.exe', 'Pointly-Setup-ARM64.exe', source.name,
-          'Pointly-Sample.png', 'Pointly-PNG.mp4']
-lines = []
-for name in pieces:
-    file = out / name
-    if file.suffix == '.zip':
-        with zipfile.ZipFile(file) as z:
-            bad = z.testzip()
-            if bad:
-                raise ValueError('Corrupt entry ' + bad)
-    lines.append(hashlib.sha256(file.read_bytes()).hexdigest() + '  ' + name)
-manifest = out / 'SHA256SUMS.txt'
-manifest.write_text('\n'.join(lines)+'\n', encoding='ascii')
-with zipfile.ZipFile(out / f'Pointly-{version}.zip', 'w') as package:
-    for name in pieces + [manifest.name]:
-        package.write(out / name, Path(f'Pointly {version}') / name)
-    package.write(root / 'README.md', f'Pointly {version}/README.md')
-print('Assembled', out / f'Pointly-{version}.zip')
+with zipfile.ZipFile(source) as archive:
+    if archive.testzip():
+        raise ValueError('Invalid source archive')
+pieces = [disk, out / 'Pointly-Setup-x64.exe', out / 'Pointly-Setup-ARM64.exe']
+lines = [hashlib.sha256(file.read_bytes()).hexdigest() + '  ' + file.name for file in pieces]
+(out / 'SHA256SUMS.txt').write_text('\n'.join(lines) + '\n', encoding='ascii')
+print('\n'.join(lines))

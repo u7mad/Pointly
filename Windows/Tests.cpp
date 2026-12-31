@@ -78,7 +78,7 @@ int main() {
         assert(list.duplicate(L"Personal"));
         list.active().tap=-2;
         list.active().files[0]=L"@sample.wav";
-        list.active().captions[0]=L"صوت.wav";
+        list.active().captions[0]=L"Tone ♪.wav";
         auto old=tables.encode();
         old[0]=format;
         size_t first=4+9*(2+4+5+7);
@@ -124,7 +124,7 @@ int main() {
     assert(table.styles[1].active().files[1]==L"slide.wav");
     auto &library=table.styles[0];
     assert(!library.remove() && !library.duplicate(L""));
-    assert(library.duplicate(L"صوت خاص"));
+    assert(library.duplicate(L"Custom sound ♫"));
     assert(library.active().files[0]==L"tap.wav");
     library.active().files[0]=L"other.wav"; library.active().single=0;
     library.active().volume=18; library.active().captions[0]=L"Knock.wav";
@@ -134,7 +134,7 @@ int main() {
     Presets loaded;
     assert(loaded.decode(encoded) && loaded.encode()==encoded);
     auto &copy=loaded.styles[0];
-    assert(copy.selected==1 && copy.active().name==L"صوت خاص");
+    assert(copy.selected==1 && copy.active().name==L"Custom sound ♫");
     assert(copy.active().captions[0]==L"Knock.wav" && !copy.active().single);
     for (size_t i=0; i<encoded.size(); ++i)
         assert(!loaded.decode({encoded.begin(),encoded.begin()+i}));
