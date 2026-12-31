@@ -14,7 +14,7 @@ inline std::vector<unsigned char> sound(int effect, double volume) {
     // The wand has a dedicated, pre-mastered recording. Do not peak-normalize
     // this sample or layer the synthesized impact or noise generators on it.
     static constexpr int16_t magic[] = {
-#include "Magic.inc"
+#include "MagicSamples.hpp"
     };
     constexpr double duration[]{.12,.075,.36,.15,.17,.18,.24,.218,.27,.24,.19,.27};
     const int count = effect==12 ? int(sizeof magic / sizeof *magic) : int(duration[effect] * rate);

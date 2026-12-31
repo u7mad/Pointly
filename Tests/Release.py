@@ -60,8 +60,8 @@ for target in ('x64', 'ARM64'):
 
 # Limit the source archive to distributable files, even on a development Mac
 # with private screenshots and previous versions in the build directory.
-patterns = ['.gitignore', 'Build.command', 'README.md', 'Docs/*.md', 'Docs/Custom-PNG.png',
-            'Core/*.hpp', 'Core/Magic.inc', 'Mac/*.swift', 'Mac/Bridge.h', 'Mac/Bridge.cpp', 'Mac/Info.plist',
+patterns = ['.gitattributes', '.gitignore', 'Build.command', 'README.md', 'Docs/*.md', 'Docs/Custom-PNG.png',
+            'Core/*.hpp', 'Mac/*.swift', 'Mac/Bridge.h', 'Mac/Bridge.cpp', 'Mac/Info.plist',
             'Mac/DMG/build.py', 'Mac/DMG/DiskArtwork.swift',
             'Resources/Icon.mm', 'Resources/MakeIcons.sh', 'Resources/Magic.wav', 'Resources/PackMagic.py',
             'Resources/Pointly.png', 'Resources/Pointly.icns', 'Resources/Pointly.ico', 'Resources/Sample.png',
