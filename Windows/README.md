@@ -1,6 +1,12 @@
-# Pointly for Windows 1.3.0
+# Pointly for Windows 1.4.0
 
 Pointly runs on Windows 10 and 11. Choose x64 on Intel or AMD and ARM64 on Windows on Arm. Use the standalone executable directly, extract the ZIP, or run [Setup](Setup/README.md) to install the same executable for your Windows account. [QuickStart.txt](QuickStart.txt) lists the controls and the sound preset workflow.
+
+## Updates
+
+Settings > Updates checks the latest stable release in [u7mad/Pointly](https://github.com/u7mad/Pointly/releases). It runs on startup and every six hours while the app is open. Disable automatic checks or automatic downloads independently. The manual check remains available.
+
+The updater uses WinHTTP on a worker thread and saves the native x64 or ARM64 installer to `%LOCALAPPDATA%\Pointly\Updates`. It checks the asset name, release URL, size and SHA-256 digest, adds the Windows Internet Zone marker and verifies the cached file again before launch. **Open installer** launches Setup and exits Pointly. Standalone users who want to stay portable can build the next version from source.
 
 ## Build
 
@@ -21,7 +27,7 @@ On Windows, choose the corresponding architecture and run the rendering smoke te
 python Windows/build.py --arch x64 --test
 ```
 
-This invokes `--self-test` and renders the panel, menu, six settings pages and ten pointers in memory. It checks the executable version, wand audio format, duration and playback flags, sword effects, gold spell pixels, custom PNG controls, the logo, alpha, control bounds, keyboard focus and slider positions. It leaves user settings and the system cursor alone.
+This invokes `--self-test` and renders the panel, menu, seven settings pages and ten pointers in memory. It checks the executable version, wand audio format, duration and playback flags, sword effects, gold spell pixels, custom PNG controls, the logo, alpha, control bounds, keyboard focus and slider positions. It leaves user settings and the system cursor alone.
 
 Portable tests cover preference migration from 1.0 through 1.2.1, the one-time wand update, shortcut conflicts, independent preset copies, Unicode names, damaged data, duplicate button events, all thirteen built-in sounds, PCM WAV conversion, PNG header limits and hotspot geometry. These tests also run on macOS and Linux.
 
@@ -50,5 +56,5 @@ A secure desktop, an app with higher privileges, a recorder drawing a separate c
 - `Canvas.hpp` maps vector paths to GDI+, uses a premultiplied 32-bit back buffer and draws each transformed PNG around its source hotspot. `Views.hpp` builds the controls and hit regions. `Host.hpp` maps logical pixels to monitors, handles sound playback through one asynchronous channel, and integrates with Windows. Magic uses the [WinMM SND_NOSTOP flag](https://learn.microsoft.com/previous-versions/dd743680%28v%3Dvs.85%29) to let the current recording finish. Other sounds retain their usual retrigger behavior.
 - `Preferences.hpp` and `Presets.hpp` define versioned data in `HKCU\Software\Pointly`. The active sound preset for each pointer, custom WAV references, volume, single-tap setting and transition choice are saved in `SoundProfiles`. On upgrade, the stock 1.1.0 wand preset with Magic and Swoosh switches its transition to Off once. Version 1.3 sets retired tap IDs to Off while preserving other settings and custom selections. Imported WAV copies live in `%LOCALAPPDATA%\Pointly\Sounds`. Duplicates can share files. The app removes an imported copy only when no preset still references it. Old 1.0 custom sounds still refer to their original files until reimported.
 - Optional startup uses the `Pointly` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The `--login` argument keeps Settings closed on sign-in.
-- Shared motion, artwork, spell effects and sounds are in `Core`. The wand uses a trimmed 2.400-second 44.1 kHz mono 16-bit PCM sample from `Resources/Magic.wav`, packed in `Core/Magic.inc`. Rebuild both platforms after changing the shared files.
+- Shared motion, artwork, spell effects and sounds are in `Core`. The wand uses a trimmed 2.400-second 44.1 kHz mono 16-bit PCM sample from `Resources/Magic.wav`, packed in `Core/MagicSamples.hpp`. Rebuild both platforms after changing the shared files.
 - `Png.hpp` checks PNG dimensions, decodes a file through Windows GDI+, and caches a 32-bit premultiplied bitmap up to 1024 px on its long edge. A validated copy of the original file is saved at `%LOCALAPPDATA%\Pointly\Pointer.png`. Image size, opacity, clockwise rotation, horizontal mirror, press animation, click ring and source hotspot are stored separately in `ImageSettings`. Reset keeps the PNG. Remove deletes only the managed copy.

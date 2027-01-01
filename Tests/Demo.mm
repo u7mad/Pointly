@@ -412,16 +412,96 @@ void pngCard(CGContextRef c,int f,CGImageRef icon) {
     for(int i=0;i<3;i++)target(c,f,i);
 }
 
-enum class Film { reel, wand, png };
+// Short, interactive-guide demo. Each chapter triggers the real overlay at
+// the marked targets. The first click of a cast uses only the wand sample.
+constexpr int guideFrames=18*fps;
+constexpr int guideCuts[]={0,218,413,606,840,guideFrames};
+constexpr int guideClicks[]={89,162,295,368,490,563,680,935,1008};
+constexpr int guideStyles[]={0,1,7,8,9};
+int chapter(int f){
+    return int(std::upper_bound(std::begin(guideCuts),std::end(guideCuts),f)-guideCuts)-1;
+}
+constexpr CGPoint guideSpots[]={{1185,520},{1470,377}};
+Pose guidePose(int f) {
+    int i=chapter(f);
+    int tap=guideClicks[i==4?7:2*i];
+    double x=0,y=0;
+    auto fly=[&](int a,int b,CGPoint from,CGPoint to,double arc){
+        double u=ramp(f,a,b);
+        x=lerp(from.x,to.x,u);
+        y=lerp(from.y,to.y,u)+4*arc*u*(1-u);
+    };
+    if(f<=tap+16)
+        fly(guideCuts[i]+5,tap-12,{1478,455},guideSpots[0],-86);
+    else if(i==3)
+        fly(tap+28,tap+142,guideSpots[0],{1462,428},56);
+    else if(f<=tap+90)
+        fly(tap+16,tap+61,guideSpots[0],guideSpots[1],-85);
+    else
+        fly(tap+90,guideCuts[i+1]-2,guideSpots[1],{1478,455},16);
+    return {guideStyles[i],.94,x,y,1.,true};
+}
+void guideCard(CGContextRef c,int f,CGImageRef icon){
+    int i=chapter(f),start=guideCuts[i],end=guideCuts[i+1];
+    NSString *titles[] = {@"Tiny hand",@"Cat paw",@"Sword",@"Magic wand",@"Custom PNG"};
+    NSString *tips[] = {@"Show the pointer and click.",@"Switch styles as you point.",
+        @"Click to draw a slash.",@"Click for golden sparks.",@"Set the tip, then click."};
+    NSString *shortcuts[] = {@"P",@"2",@"8",@"9",@"0"};
+    const double a=(i?ramp(f,start,start+13):1)*(i==4?1:1-ramp(f,end-13,end));
+    logo(c,icon,111,91,117);
+    text(c,@"Pointly",240,173,62,-2,NSFontWeightBold,0xf5fbff);
+    text(c,@"made by a7mad",122,976,32,-.4,NSFontWeightMedium,0xb2c8de);
+    for(int k=0;k<5;k++) {
+        double x=1280+k*109;
+        rect(c,x,960,94,7,3.5,0x415674);
+        double amount=std::clamp((f-guideCuts[k]+1.)/(guideCuts[k+1]-guideCuts[k]),0.,1.);
+        if(amount>0.)rect(c,x,960,94*amount,7,3.5,mint);
+    }
+    CGContextSaveGState(c);
+    CGContextSetAlpha(c,a);
+    CGContextBeginTransparencyLayer(c,nullptr);
+    CGContextTranslateCTM(c,0,14*(1-a));
+    text(c,[NSString stringWithFormat:@"0%d   /   05",i+1],125,325,34,.8,NSFontWeightBold,mint);
+    text(c,titles[i],116,472,108,-3.1,NSFontWeightBold,0xf5fbff);
+    text(c,tips[i],123,551,47,-1,NSFontWeightMedium,0xc2d7eb);
+    for(int k=0;k<2;k++){
+        double y=692+80*k;
+        text(c,k?@"Windows":@"Mac",125,y,34,-.45,NSFontWeightMedium,0x93b2cc);
+        text(c,k?@"Ctrl  +  Alt  +":@"Ctrl  +  Option  +",326,y,36,-.45,NSFontWeightSemibold,0xe1f0ff);
+        double x=k?569:634;
+        rect(c,x,y-44,62,59,14,mint);
+        text(c,shortcuts[i],x+31,y-2,38,-.45,NSFontWeightBold,navy,true);
+    }
+    for(int k=0;k<(i==3?1:2);k++) {
+        const auto pos=guideSpots[k];
+        int click=guideClicks[(i==4?7:2*i)+k];
+        double t=ramp(f,click,click+12);
+        double scale=1-.28*std::sin(t*M_PI);
+        glow(c,pos,164,mix(0xfabb65,mint,t),.25);
+        circle(c,pos.x,pos.y,69*scale,0x192d48);
+        circle(c,pos.x,pos.y,69*scale,mix(0xf9cc80,mint,t),.85,3);
+        if(t<.5)star(c,pos.x,pos.y,38*scale);
+        else {
+            CGContextMoveToPoint(c,pos.x-24,pos.y+1);
+            CGContextAddLineToPoint(c,pos.x-6,pos.y+18);
+            CGContextAddLineToPoint(c,pos.x+26,pos.y-17);
+            RGB(mint).stroke(c);CGContextSetLineWidth(c,10);CGContextSetLineCap(c,kCGLineCapRound);
+            CGContextSetLineJoin(c,kCGLineJoinRound);CGContextStrokePath(c);
+        }
+    }
+    CGContextEndTransparencyLayer(c);CGContextRestoreGState(c);
+}
+
+enum class Film { reel, wand, png, guide };
 constexpr int framesFor(Film film) {
-    return film==Film::png?pngFrames:film==Film::wand?closeUpCount:count;
+    return film==Film::guide?guideFrames:film==Film::png?pngFrames:film==Film::wand?closeUpCount:count;
 }
 struct Scene {
     Film film;
     CGImageRef day=nullptr,dusk=nullptr,icon=nullptr;
     PointerRef pointer=PointCreate();
     explicit Scene(Film film=Film::reel):film(film){
-        if(film==Film::png){
+        if(film==Film::png || film==Film::guide){
             dusk=inkBackground();
             icon=resource(@"Pointly.png");
             auto bitmap=resource(@"Sample.png");
@@ -438,13 +518,13 @@ struct Scene {
         CGImageRelease(dusk);PointFree(pointer);
     }
     Pose step(int f){
-        Pose p=film==Film::png?pngPose(f):film==Film::wand?wandPose(f):pose(f);
+        Pose p=film==Film::guide?guidePose(f):film==Film::png?pngPose(f):film==Film::wand?wandPose(f):pose(f);
         double t=f/double(fps);
         if(f==0) PointShow(pointer,true,-1);
         if(film==Film::reel && at(showAt,f))PointShow(pointer,true,t);
         if(film==Film::reel && at(hideAt,f))PointShow(pointer,false,t);
-        PointOptions(pointer,p.style,p.size,true,p.light,true);
-        if(film==Film::png?at(pngTaps,f):film==Film::wand?f==closeUpTap:at(taps,f))
+        PointOptions(pointer,p.style,p.size,film!=Film::guide,p.light,true);
+        if(film==Film::guide?at(guideClicks,f):film==Film::png?at(pngTaps,f):film==Film::wand?f==closeUpTap:at(taps,f))
             PointClickAt(pointer,t,{p.x,p.y});
         PointStep(pointer,t,{p.x,p.y},{width,height},false);
         return p;
@@ -452,7 +532,17 @@ struct Scene {
     void draw(CGContextRef c,int f,Pose p){
         if(film!=Film::reel) CGContextDrawImage(c,CGRectMake(0,0,width,height),dusk);
         CGContextSaveGState(c);CGContextTranslateCTM(c,0,height);CGContextScaleCTM(c,1,-1);
-        if(film==Film::png){
+        if(film==Film::guide){
+            guideCard(c,f,icon);
+            int i=chapter(f);
+            double scale=i==4?1.95:1.30;
+            double visible=(i?ramp(f,guideCuts[i],guideCuts[i]+10):1)*(i==4?1:1-ramp(f,guideCuts[i+1]-10,guideCuts[i+1]));
+            CGContextSetAlpha(c,visible);
+            CGContextBeginTransparencyLayer(c,nullptr);
+            CGContextTranslateCTM(c,p.x,p.y);
+            CGContextScaleCTM(c,scale,scale);
+            CGContextTranslateCTM(c,-p.x,-p.y);
+        } else if(film==Film::png){
             pngCard(c,f,icon);
             double scale=lerp(zoom,1.7,flight(f));
             CGContextTranslateCTM(c,p.x,p.y);
@@ -468,6 +558,7 @@ struct Scene {
         }
         if(PointActive(pointer))PointDraw(pointer,c,CGPointZero);
         else PointIcon(c,3,false,{p.x+7,p.y+13},33);
+        if(film==Film::guide) CGContextEndTransparencyLayer(c);
         CGContextRestoreGState(c);
     }
 };
@@ -500,7 +591,13 @@ struct Effects {
     static constexpr int batch=sampleRate/fps;
     explicit Effects(Film film):pcm(framesFor(film)*batch) {
         // Mix the same mono effects used by the app. No background track.
-        if(film==Film::wand) {
+        if(film==Film::guide) {
+            for(int f:guideClicks) {
+                int i=chapter(f);
+                if(i==3) add(f,12,.78);
+                else add(f,i==1?3:0,.35);
+            }
+        } else if(film==Film::wand) {
             add(closeUpTap,12,1.0);
         } else {
             for(int i:taps) {
@@ -552,7 +649,7 @@ struct Effects {
 };
 void render(NSString *folder,Film film) {
     const int frames=framesFor(film);
-    NSString *name=film==Film::png?@"Pointly-PNG.mp4":film==Film::wand?@"Pointly-Wand.mp4":@"Pointly-Demo.mp4";
+    NSString *name=film==Film::guide?@"Pointly-Guide.mp4":film==Film::png?@"Pointly-PNG.mp4":film==Film::wand?@"Pointly-Wand.mp4":@"Pointly-Demo.mp4";
     NSString *file=[folder stringByAppendingPathComponent:name];
     NSError *error=nil;
     auto writer=[AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:file] fileType:AVFileTypeMPEG4 error:&error];
@@ -560,7 +657,7 @@ void render(NSString *folder,Film film) {
     writer.shouldOptimizeForNetworkUse=YES;
     auto video=[AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{
         AVVideoCodecKey:AVVideoCodecTypeH264,AVVideoWidthKey:@(width),AVVideoHeightKey:@(height),
-        AVVideoCompressionPropertiesKey:@{AVVideoAverageBitRateKey:@12000000,
+        AVVideoCompressionPropertiesKey:@{AVVideoAverageBitRateKey:@(film==Film::guide?3600000:12000000),
             AVVideoExpectedSourceFrameRateKey:@(fps),AVVideoMaxKeyFrameIntervalKey:@(fps),
             AVVideoProfileLevelKey:AVVideoProfileLevelH264HighAutoLevel}
     }];
@@ -625,7 +722,8 @@ int main(int argc,char **argv){
     @autoreleasepool {
         if(argc<2)return 2;
         NSString *folder=[NSString stringWithUTF8String:argv[1]];
-        if(argc>2 && strcmp(argv[2],"--png")==0)render(folder,Film::png);
+        if(argc>2 && strcmp(argv[2],"--guide")==0)render(folder,Film::guide);
+        else if(argc>2 && strcmp(argv[2],"--png")==0)render(folder,Film::png);
         else if(argc>2) preview(folder);
         else {
             render(folder,Film::wand);

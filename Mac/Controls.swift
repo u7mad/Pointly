@@ -251,10 +251,13 @@ final class Tray: NSObject, NSMenuDelegate {
         menu.addItem(sounds)
         menu.addItem(.separator())
         _=add("Settings…",tag:31)
+        _=add("Updates…",tag:32)
         _=add("Quit Pointly",cmd:.quit)
         update()
     }
-    func menuWillOpen(_ menu:NSMenu) {
+    @MainActor func menuWillOpen(_ menu:NSMenu) {
+        let updates=UpdateCenter.shared
+        menu.item(withTag:32)?.title=updates.ready ? "Update Ready…" : updates.available ? "Update Available…" : "Updates…"
         update()
         let choices=NSMenu()
         choices.autoenablesItems=false
@@ -291,6 +294,7 @@ final class Tray: NSObject, NSMenuDelegate {
     @objc private func choose(_ sender:NSMenuItem) {
         if sender.tag==30 { state.p.floating.toggle() }
         else if sender.tag==31 { settings?() }
+        else if sender.tag==32 { state.tab=5; settings?() }
         else if let cmd=Command(rawValue:sender.tag) {state.action?(cmd)}
     }
     func update() {

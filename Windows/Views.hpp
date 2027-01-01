@@ -4,22 +4,27 @@
 #include <string>
 #include <array>
 
+// Windows/build.py derives POINTLY_VERSION from Pointly.rc.
+#define POINTLY_WIDEN_LITERAL(x) L##x
+#define POINTLY_WIDEN(x) POINTLY_WIDEN_LITERAL(x)
+#define POINTLY_VERSION_W POINTLY_WIDEN(POINTLY_VERSION)
 namespace desktop {
 enum Control {
     None=-1, Show, Presentation, Floating, Stick, Flashes, Size, Dark, Light, Settings,
     Exit, StylePicker, Login, TapPicker, Single, SoundPicker, Volume, Restore, CheckVersion,
     Feedback, Drag, Close, Minimize, Bigger, Smaller, Invert, Expand, PreviewTap, PreviewSlide,
     PresetPicker, DuplicatePreset, RenamePreset, DeletePreset, SavePreset, EditSound, GitHubProfile, XProfile,
+    AutoCheck, AutoDownload, UpdateCheck, UpdateDownload, UpdateOpen, UpdateReveal, UpdateReleases,
     Style=50, Tab=60, Record=70, Clear=90,
     EditImage=110, ChooseImage, RemoveImage, ResetImage, ImageSize, ImageOpacity, ImageRotation,
     ImageMirror, ImagePress, ImageRing, Anchor, ShowImage
 };
-enum Page { General, ImagePage, Sound, Shortcuts, License, About, PageCount };
+enum Page { General, ImagePage, Sound, Shortcuts, License, Updates, About, PageCount };
 enum WindowKind { Panel, TrayMenu, Inspector };
 constexpr const wchar_t *styles[]={L"Tiny hand",L"Cat paw",L"Middle child",L"Classic arrow",
                                   L"Robot",L"Foam finger",L"Dragon",L"Sword",L"Magic wand",L"Custom PNG"};
 static_assert(sizeof(styles) / sizeof(*styles) == StyleCount);
-constexpr const wchar_t *tabs[]={L"General",L"Custom PNG",L"Sound",L"Shortcuts",L"License",L"About"};
+constexpr const wchar_t *tabs[]={L"General",L"Custom PNG",L"Sound",L"Shortcuts",L"License",L"Updates",L"About"};
 constexpr const wchar_t *soundNames[]={L"Soft",L"Tick",L"Glass",L"Pop",L"Slap",L"Impact",
                                        L"Ratchet",L"Swoosh",L"Whistle"};
 inline const wchar_t *soundTitle(int id) {
@@ -45,7 +50,13 @@ inline std::wstring shortcutName(Shortcut key) {
     } else if (out.size()>=3) out.resize(out.size()-3);
     return out;
 }
+struct UpdateState {
+    bool check=true,download=true,arm=false,busy=false,failed=false,available=false,ready=false;
+    int progress=-1;
+    std::wstring status=L"Check GitHub for the latest stable release.",latest,checked;
+};
 struct Model {
+    UpdateState updates;
     Preferences prefs;
     ImageSettings png;
     ImageAsset image, logo;
@@ -237,12 +248,14 @@ struct View {
         ui.text({20,545,90,30},L"Sound");
         button(ui,{85,546,177,26},PresetPicker,m.sound().name.c_str(),true);
         button(ui,{16,587,125,27},Settings,L"Settings…");
+        if (m.updates.available) ui.box({118,597,7,7},3.5f,mint);
         button(ui,{146,587,118,27},Exit,L"Quit Pointly");
     }
     void button(UI &ui,Box b,int id,const wchar_t* label,bool picker=false) {
         add(id,b);
         unsigned fill=hot(id)?0xff435a77:0xff31445f;
-        bool primary=id==Show || id==ShowImage || id==SavePreset || id==ChooseImage;
+        bool primary=id==Show || id==ShowImage || id==SavePreset || id==ChooseImage ||
+                     id==UpdateDownload || id==UpdateOpen;
         if (primary) fill=hot(id)?0xff89f6dc:mint;
         ui.box(b,6,fill,0x0cffffff);
         Box title=b; if (picker) title.w-=20;
@@ -354,13 +367,14 @@ struct View {
             if (hot(id)) ui.box(b,7,i?0xffcc353f:0x20ffffff);
             ui.glyph(b,i?L"\uE8BB":L"\uE921",13);
         }
-        const wchar_t *symbols[]={L"\uE713",L"\uEB9F",L"\uE767",L"\uE765",L"\uE8D7",L"\uE946"};
+        const wchar_t *symbols[]={L"\uE713",L"\uEB9F",L"\uE767",L"\uE765",L"\uE8D7",L"\uE895",L"\uE946"};
         for (int i=0;i<PageCount;++i) {
             float y=i==About?596.f:72.f+i*47;
             Box b{9,y,128,41}; add(Tab+i,b);
             const bool active=i==m.page;
             if (active || hot(Tab+i)) ui.box(b,9,active?0xff22484f:0x14ffffff);
             ui.glyph({14,y,29,41},symbols[i],15,active?mint:muted);
+            if (i==Updates && m.updates.available) ui.box({120,y+17,7,7},3.5f,mint);
             ui.text({44,y,91,41},tabs[i],13,active?mint:white,StringAlignmentNear,active);
         }
         ui.line(18,650,128,650,0x28ffffff);
@@ -477,6 +491,42 @@ struct View {
             if (m.message.empty())
                 ui.text({175,631,340,36},L"Click a shortcut to edit it. Red means in use.",12,muted);
             button(ui,{535,636,140,29},Restore,L"Restore Defaults");
+        } else if (m.page==Updates) {
+            const auto &u=m.updates;
+            ui.box({171,86,504,208},13,card);
+            ui.logo({188,102,56,56},m.logo.pixels.get());
+            ui.text({256,104,270,25},L"Pointly " POINTLY_VERSION_W,17,white,StringAlignmentNear,true);
+            ui.text({256,129,260,24},u.arm?L"Windows  /  ARM64":L"Windows  /  x64",13,muted);
+            if (!u.busy) button(ui,{509,114,149,30},UpdateCheck,L"Check now");
+            else ui.text({509,114,149,30},L"Working…",13,muted,StringAlignmentCenter);
+            ui.line(187,171,659,171,0x25ffffff);
+            auto latest=u.latest.empty()?L"Latest release":L"Latest release    "+u.latest;
+            ui.text({188,183,270,25},latest.c_str(),14,white,StringAlignmentNear,true);
+            ui.text({188,209,472,24},u.status.c_str(),13,u.failed?0xffffc180:mint);
+            if (u.busy && u.progress>=0) {
+                ui.box({188,259,403,5},2,0x35ffffff);
+                if (u.progress) ui.box({188,259,4.03f*u.progress,5},2,mint);
+                ui.text({596,247,62,28},(std::to_wstring(u.progress)+L"%").c_str(),13,mint,StringAlignmentFar);
+            } else if (u.available && !u.busy) {
+                if (u.ready) button(ui,{188,246,142,30},UpdateReveal,L"Show in folder");
+                button(ui,{503,246,155,30},u.ready?UpdateOpen:UpdateDownload,u.ready?L"Open installer":L"Download Setup");
+            } else {
+                auto checked=u.checked.empty()?L"No successful checks yet":L"Last checked    "+u.checked;
+                ui.text({188,246,472,30},checked.c_str(),12,muted);
+            }
+            section(310,L"Automatic updates",142);
+            toggle(ui,AutoCheck,{172,346,502,70},u.check);
+            label(345,L"Check for updates",false);
+            hint(384,L"On launch and every six hours while Pointly is running.");
+            ui.line(185,417,661,417,0x17ffffff);
+            toggle(ui,AutoDownload,{172,418,502,70},u.download);
+            label(416,L"Download new versions",false);
+            hint(455,L"Save Setup to this PC after checking for updates.");
+            ui.text({175,497,490,25},L"Setup opens only when you choose to install. Pointly then quits.",12,muted);
+            section(538,L"Release source",78);
+            ui.text({188,584,286,26},L"GitHub   /   u7mad   /   Pointly",14,white,StringAlignmentNear,true);
+            ui.text({188,608,299,24},L"Stable releases with SHA-256 verification",12,muted);
+            button(ui,{509,597,149,30},UpdateReleases,L"View releases  ↗");
         } else if (m.page==License) {
             section(79,L"License",90);
             label(115,L"Status"); ui.text({350,115,310,44},L"Free local edition",14,0xff35ce73,StringAlignmentFar);
@@ -487,7 +537,7 @@ struct View {
             ui.box({171,86,504,95},11,card);
             ui.logo({190,107,53,53},m.logo.pixels.get());
             ui.text({259,101,260,31},L"Pointly",18,white,StringAlignmentNear,true);
-            ui.text({259,132,340,26},L"Version 1.3.0  ·  Windows",14,muted);
+            ui.text({259,132,340,26},L"Version " POINTLY_VERSION_W L"  ·  Windows",14,muted);
             ui.box({171,204,504,90},11,card);
             section(375,L"Developer",102);
             ui.text({185,419,462,24},L"Ahmad (a7mad)",15,white,StringAlignmentNear,true);

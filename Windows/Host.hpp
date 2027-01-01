@@ -266,7 +266,8 @@ struct Audio {
 };
 
 // Inspect only version resources. Never launch the file or download code.
-constexpr uint64_t appVersion=(1ull<<48)|(3ull<<32);
+constexpr uint64_t appVersion=(uint64_t(POINTLY_MAJOR)<<48)|(uint64_t(POINTLY_MINOR)<<32)|
+                              (uint64_t(POINTLY_PATCH)<<16);
 inline std::wstring compareVersion(const std::wstring &path) {
     if (path.empty()) return {};
     const wchar_t *bad=L"Could not read a Pointly version in that file.";
@@ -288,9 +289,9 @@ inline std::wstring compareVersion(const std::wstring &path) {
 }
 inline bool copyInfo(HWND owner) {
 #if defined(_M_ARM64) || defined(__aarch64__)
-    constexpr wchar_t text[]=L"Pointly 1.3.0 (Windows ARM64)\r\nSteps to reproduce:\r\nExpected:\r\nActual:\r\n";
+    constexpr wchar_t text[]=L"Pointly " POINTLY_VERSION_W L" (Windows ARM64)\r\nSteps to reproduce:\r\nExpected:\r\nActual:\r\n";
 #else
-    constexpr wchar_t text[]=L"Pointly 1.3.0 (Windows x64)\r\nSteps to reproduce:\r\nExpected:\r\nActual:\r\n";
+    constexpr wchar_t text[]=L"Pointly " POINTLY_VERSION_W L" (Windows x64)\r\nSteps to reproduce:\r\nExpected:\r\nActual:\r\n";
 #endif
     HGLOBAL block=GlobalAlloc(GMEM_MOVEABLE,sizeof(text));
     if (!block) return false;

@@ -5,6 +5,7 @@
 <p align="center">Animated mouse pointers for macOS and Windows</p>
 <p align="center">
   <a href="#download">Download</a> ·
+  <a href="#automatic-updates">Updates</a> ·
   <a href="#turn-a-png-into-a-pointer">Custom PNG</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
   <a href="Docs/Build.md">Build from source</a>
@@ -12,13 +13,21 @@
 
 Choose a hand, a paw or a magic wand, or turn your own PNG into a pointer. Place the click point on the tip of a drawing, set its size and try it over any window. Use presentation mode to point at a button without pressing it.
 
+<p align="center">
+  <a href="https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-Guide.mp4"><img src="Docs/Pointer-Demo.webp" width="720" alt="Pointly sword and wand click animations"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-Guide.mp4">Watch the 18-second demo</a> ·
+  <a href="https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-Guide.pdf">Download the interactive PDF guide</a>
+</p>
+
 ## Download
 
-| Platform | Processor | [Pointly 1.3.0](https://github.com/u7mad/Pointly/releases/tag/v1.3.0) |
+| Platform | Processor | [Pointly 1.4.0](https://github.com/u7mad/Pointly/releases/tag/v1.4.0) |
 | --- | --- | --- |
-| macOS 13 or later | Apple silicon and Intel | [Download the universal DMG](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-macOS.dmg) |
-| Windows 10 or 11 | Intel or AMD | [Download Setup for x64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-x64.exe) |
-| Windows 10 or 11 | Windows on Arm | [Download Setup for ARM64](https://github.com/u7mad/Pointly/releases/download/v1.3.0/Pointly-Setup-ARM64.exe) |
+| macOS 13 or later | Apple silicon and Intel | [Download the universal DMG](https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-macOS.dmg) |
+| Windows 10 or 11 | Intel or AMD | [Download Setup for x64](https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-Setup-x64.exe) |
+| Windows 10 or 11 | Windows on Arm | [Download Setup for ARM64](https://github.com/u7mad/Pointly/releases/download/v1.4.0/Pointly-Setup-ARM64.exe) |
 
 Quit any earlier version before installing.
 
@@ -26,6 +35,18 @@ Quit any earlier version before installing.
 - **Windows** — Run Setup for your processor. It installs Pointly for your account and offers a desktop shortcut.
 
 Use the menu bar on Mac or the notification area on Windows to reopen Settings or quit. The Mac app is ad hoc signed and has not been notarized by Apple. The Windows installers are unsigned. Your system may display a warning on first launch.
+
+## Automatic updates
+
+**Upgrading from 1.3.0 or earlier?** Install 1.4.0 once using the links above. Earlier versions can only compare files already on your computer.
+
+Open **Settings → Updates** to see the current version, check for a release or change either automatic setting.
+
+- **Automatic checks** run at launch and every six hours while Pointly is open.
+- **Automatic downloads** save the matching universal Mac disk image or Windows installer in the background. You can switch downloads off and check manually.
+- **Open installer** verifies the download again and opens it when you are ready. On Mac, quit Pointly before replacing the app in Applications. On Windows, Pointly exits when Setup opens.
+
+Both options start enabled. Pointly checks the latest stable release of [u7mad/Pointly](https://github.com/u7mad/Pointly/releases) and compares the file size and SHA-256 digest with GitHub's metadata. Your imported pictures and audio remain on your device.
 
 ## Turn a PNG into a pointer
 

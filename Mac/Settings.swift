@@ -85,10 +85,12 @@ struct GroupRows<Content: View>: View {
     }
 }
 
+@MainActor
 struct Settings: View {
+    @ObservedObject var updates=UpdateCenter.shared
     @ObservedObject var state: State
-    let tabs = ["General","Sound","Shortcuts","License","About"]
-    let icons = ["slider.horizontal.3","speaker.wave.2","command","key","info.circle"]
+    let tabs = ["General","Sound","Shortcuts","License","About","Updates"]
+    let icons = ["slider.horizontal.3","speaker.wave.2","command","key","info.circle","arrow.triangle.2.circlepath"]
     func tabButton(_ i:Int) -> some View {
         Button {
             state.edit?(nil)
@@ -99,6 +101,10 @@ struct Settings: View {
                     .frame(width:20,height:22)
                 Text(tabs[i]).font(.system(size:13,weight:state.tab==i ? .semibold:.regular))
                 Spacer(minLength:1)
+                if i==5 && updates.available {
+                    Circle().fill(PointlyTheme.mint).frame(width:7,height:7)
+                        .accessibilityLabel(updates.ready ? "Ready to install":"Update available")
+                }
             }.padding(.horizontal,10).frame(height:38).contentShape(Rectangle())
                 .foregroundStyle(state.tab==i ? PointlyTheme.mint:PointlyTheme.quiet)
                 .background(state.tab==i ? PointlyTheme.mint.opacity(0.13):Color.clear,in:RoundedRectangle(cornerRadius:10))
@@ -112,6 +118,7 @@ struct Settings: View {
                     Text("Pointly").font(.system(size:19,weight:.semibold,design:.rounded))
                 }.padding(.leading,4).padding(.bottom,18)
                 ForEach(0..<4,id:\.self,content:tabButton)
+                tabButton(5)
                 Spacer()
                 tabButton(4)
                 Text("made by a7mad").font(.system(size:11,weight:.medium))
@@ -140,6 +147,7 @@ struct Settings: View {
                         case 2: shortcuts
                         case 3: license
                         case 4: about
+                        case 5: UpdatesPanel(updates:updates)
                         default: general
                         }
                     }.padding(.vertical,16).padding(.horizontal,2).frame(maxWidth:.infinity,alignment:.leading)
@@ -356,7 +364,11 @@ struct Settings: View {
             }.padding(.vertical,12)
         }
         GroupRows {
-            Row("Updates","Compare a downloaded Pointly app with this version.") {
+            Row("Updates","Check GitHub for new versions of Pointly.") {
+                Button("Update Settings…") {state.tab=5}
+            }
+            Divider()
+            Row("Compare versions","Choose another copy of Pointly on this Mac.") {
                 Button("Check Local Build…",action:compare)
             }
             Divider()
@@ -371,7 +383,7 @@ struct Settings: View {
             }
         }
     }
-    var version:String { Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "1.3.0" }
+    var version:String { UpdateCenter.version }
     func compare() {
         let dialog=NSOpenPanel()
         dialog.allowedContentTypes=[.applicationBundle]
@@ -383,5 +395,86 @@ struct Settings: View {
         }
         let newer=other.compare(version,options:.numeric) == .orderedDescending
         state.report(newer ? "Newer version available":"No newer version selected","Running \(version) • Selected \(other)")
+    }
+}
+
+private struct UpdatesPanel: View {
+    @ObservedObject var updates:UpdateCenter
+
+    private var caption:String {
+        if updates.ready {return "Open the disk image, quit Pointly and drag it to Applications."}
+        if updates.available {return "Universal Mac installer  ·  \(updates.size)"}
+        if let latest=updates.latest {return "Latest stable version on GitHub  ·  \(latest)"}
+        return "Get stable releases directly from GitHub."
+    }
+
+    var body:some View {
+        VStack(alignment:.leading, spacing:18) {
+            VStack(alignment:.leading,spacing:15) {
+                HStack(spacing:14) {
+                    Image(nsImage:NSApp.applicationIconImage)
+                        .resizable().frame(width:62,height:62)
+                    VStack(alignment:.leading,spacing:4) {
+                        Text("Pointly \(UpdateCenter.version)  ·  macOS")
+                            .font(.system(size:12,weight:.medium)).foregroundStyle(PointlyTheme.quiet)
+                        Text(updates.status).font(.system(size:19,weight:.semibold,design:.rounded))
+                        if updates.available, let version=updates.latest {
+                            Text("Version \(version)").foregroundStyle(PointlyTheme.mint)
+                        }
+                    }
+                    Spacer()
+                    if updates.activity != nil {
+                        ProgressView().controlSize(.small)
+                    } else if updates.problem==nil && updates.latest != nil {
+                        Image(systemName:updates.available && !updates.ready ? "arrow.down.circle.fill":"checkmark.circle.fill")
+                            .font(.system(size:24)).foregroundStyle(PointlyTheme.mint)
+                    }
+                }
+                if let problem=updates.problem {
+                    Label(problem,systemImage:"exclamationmark.triangle").foregroundStyle(.orange)
+                        .fixedSize(horizontal:false,vertical:true)
+                } else {
+                    Text(caption).foregroundStyle(PointlyTheme.quiet).fixedSize(horizontal:false,vertical:true)
+                }
+                HStack(spacing:12) {
+                    if updates.ready {
+                        Button("Open installer") {updates.open()}.buttonStyle(PrimaryAction())
+                        Button("Show in Finder") {updates.open(reveal:true)}
+                    } else if updates.available {
+                        Button("Download",action:updates.download).buttonStyle(PrimaryAction())
+                    }
+                    if updates.available {
+                        Spacer()
+                        Button("Check now",action:updates.check)
+                    } else {
+                        Button("Check now",action:updates.check).buttonStyle(PrimaryAction())
+                    }
+                }.disabled(updates.activity != nil)
+            }
+            .padding(18).frame(maxWidth:.infinity,alignment:.leading)
+            .background(LinearGradient(colors:[PointlyTheme.mint.opacity(0.12),PointlyTheme.panel],
+                                        startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:16))
+            .overlay(RoundedRectangle(cornerRadius:16).stroke(PointlyTheme.mint.opacity(0.15)))
+            GroupRows("Automatic updates") {
+                Row("Check for updates","At launch and every six hours while Pointly is running.") {
+                    Toggle("Check for updates",isOn:$updates.automatic).labelsHidden()
+                }
+                Divider()
+                Row("Download new versions","Save the verified installer. You decide when to install it.") {
+                    Toggle("Download new versions",isOn:$updates.downloads).labelsHidden()
+                }
+            }
+            HStack {
+                if let date=updates.lastCheck {
+                    Text("Last checked \(date.formatted(date:.abbreviated,time:.shortened))")
+                } else {
+                    Text("No completed checks yet")
+                }
+                Spacer()
+                Link(destination:URL(string:PointlyRelease.page)!) {
+                    Label("GitHub releases",systemImage:"arrow.up.right.square")
+                }
+            }.font(.system(size:12)).foregroundStyle(PointlyTheme.quiet).padding(.horizontal,4)
+        }
     }
 }

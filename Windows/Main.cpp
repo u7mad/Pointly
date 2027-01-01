@@ -2,6 +2,7 @@
 #define _WIN32_WINNT 0x0A00
 #endif
 #include "Host.hpp"
+#include "Updates.hpp"
 #include "CursorVisibility.hpp"
 #include <wtsapi32.h>
 
@@ -59,6 +60,7 @@ struct App {
     int trayStyle=-1;
     UINT taskbarCreated=RegisterWindowMessage(L"TaskbarCreated");
     Model m;
+    updates::Controller updater;
     Audio audio;
     View panel{Panel},menu{TrayMenu},settings{Inspector};
     PointerLayer pointer;
@@ -559,8 +561,19 @@ struct App {
                 cancelRecording(); registerKeys(true); m.message=L"Default shortcuts restored.";
                 break;
             case CheckVersion: { Modal dialog(*this); m.message=compareVersion(pickFile(settings.hwnd,false)); break; }
-            case GitHubProfile: case XProfile: {
-                const wchar_t *url=id==GitHubProfile ? L"https://github.com/u7mad" : L"https://x.com/u7madx";
+            case AutoCheck: case AutoDownload: updater.toggle(main,m,id); break;
+            case UpdateCheck: updater.start(m.updates,updates::Task::Check); break;
+            case UpdateDownload: updater.start(m.updates,updates::Task::Download); break;
+            case UpdateOpen: updater.start(m.updates,updates::Task::Open); break;
+            case UpdateReveal: {
+                auto dir=updates::folder(false);
+                if (dir.empty() || reinterpret_cast<INT_PTR>(ShellExecuteW(settings.hwnd,L"explore",dir.c_str(),
+                        nullptr,nullptr,SW_SHOWNORMAL))<=32) m.message=L"Could not open the Updates folder.";
+                break;
+            }
+            case UpdateReleases: case GitHubProfile: case XProfile: {
+                const wchar_t *url=id==UpdateReleases ? L"https://github.com/u7mad/Pointly/releases" :
+                    id==GitHubProfile ? L"https://github.com/u7mad" : L"https://x.com/u7madx";
                 auto result=ShellExecuteW(settings.hwnd,L"open",url,nullptr,nullptr,SW_SHOWNORMAL);
                 if (reinterpret_cast<INT_PTR>(result)<=32) m.message=std::wstring(L"Open in a browser  ")+url;
                 break;
@@ -610,6 +623,15 @@ struct App {
     void tick() {
         double now=seconds();
         if (locked || suspended) return;
+        if (updater.work) {
+            bool changed=false;
+            if (updater.poll(settings.hwnd,m.updates,changed)) { requestQuit(); return; }
+            if (changed && IsWindowVisible(menu.hwnd)) menu.render(m);
+            if (changed && IsWindowVisible(settings.hwnd) && !IsIconic(settings.hwnd)) {
+                if (!m.updates.busy && settings.focus>=UpdateCheck && settings.focus<=UpdateOpen) settings.focus=None;
+                settings.render(m);
+            }
+        }
         bool escape=pressed(VK_ESCAPE);
         if (!escapeRegistered && escape && !escapeWasDown && shielded) leavePresentation();
         escapeWasDown=escape;
@@ -774,6 +796,10 @@ struct App {
         switch(msg) {
             case WM_CLOSE: requestQuit(); return 0;
             case WM_TIMER:
+                if (wp==updates::Controller::timer && m.updates.check) {
+                    updater.start(m.updates,updates::Task::Check);
+                    if (IsWindowVisible(settings.hwnd)) settings.render(m);
+                }
                 if (wp==7 && modal && !suspended && !locked) renderPointer(seconds());
                 return 0;
             case WM_WTSSESSION_CHANGE:
@@ -849,6 +875,7 @@ struct App {
             className,L"Pointly presentation surface",WS_POPUP,0,0,1,1,nullptr,nullptr,instance,nullptr);
         if (!shield || !SetLayeredWindowAttributes(shield,0,1,LWA_ALPHA)) return false;
         registerKeys(true);
+        updater.initialize(main,m.updates);
         bool trayReady=notify(NIM_ADD);
         placePanel();
         if (!trayReady || m.conflicts[Toggle] || m.conflicts[Present]) {
@@ -936,7 +963,7 @@ int selfTest() {
     wchar_t executable[4096]{};
     auto count=GetModuleFileNameW(nullptr,executable,4096);
     if (!count || count>=4096 || compareVersion(executable)!=
-            L"Version 1.3.0  ·  Same version as this installation.") return 11;
+            L"Version " POINTLY_VERSION_W L"  ·  Same version as this installation.") return 11;
     Model m;
     m.prefs.style=MagicStyle;
     Audio audio;
@@ -965,6 +992,8 @@ int selfTest() {
                 if (!v->render(m) || v->count==0) return 2;
                 if ((v==&menu || (v==&panel && m.expanded) || (v==&settings && m.page==General)) &&
                     v->region(Style+ImageStyle).w<=0) return 21;
+                if (v==&settings && m.page==Updates)
+                    for (int id:{AutoCheck,AutoDownload,UpdateCheck,UpdateReleases}) if (v->region(id).w<=0) return 25;
                 if (v==&settings && m.page==About &&
                     (v->region(GitHubProfile).w<=0 || v->region(XProfile).w<=0)) return 22;
                 if (v==&settings && m.page==General && m.prefs.style==ImageStyle &&

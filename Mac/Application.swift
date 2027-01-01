@@ -67,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.tray.update()
         }
         state.action={ [weak self] cmd in self?.perform(cmd) }
+        UpdateCenter.shared.start()
         overlay.start()
         sync()
         // The startup item opens quietly. Manual launches expose the controls.
